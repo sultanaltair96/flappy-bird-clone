@@ -18,15 +18,16 @@ class Input {
     this._boundTouchStart = this.handleTouchStart.bind(this);
 
     window.addEventListener('keydown', this._boundKeyDown);
-    this.canvas.addEventListener('mousedown', this._boundPointerDown);
-    this.canvas.addEventListener('touchstart', this._boundTouchStart, { passive: false });
-    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    // Attach to document so taps anywhere work (overlays won't block)
+    document.addEventListener('mousedown', this._boundPointerDown);
+    document.addEventListener('touchstart', this._boundTouchStart, { passive: false });
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
   destroy() {
     window.removeEventListener('keydown', this._boundKeyDown);
-    this.canvas.removeEventListener('mousedown', this._boundPointerDown);
-    this.canvas.removeEventListener('touchstart', this._boundTouchStart);
+    document.removeEventListener('mousedown', this._boundPointerDown);
+    document.removeEventListener('touchstart', this._boundTouchStart);
   }
 
   handleKeyDown(e) {
@@ -44,11 +45,15 @@ class Input {
 
   handlePointerDown(e) {
     if (e.button !== 0) return;
+    // Ignore if the target is a button, input, or other interactive element
+    if (e.target.closest('button, input, .btn, .btn-group')) return;
     e.preventDefault();
     this.handleAction('flap');
   }
 
   handleTouchStart(e) {
+    // Ignore if the target is a button, input, or other interactive element
+    if (e.target.closest('button, input, .btn, .btn-group')) return;
     e.preventDefault();
     this.handleAction('flap');
   }
