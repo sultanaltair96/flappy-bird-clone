@@ -1,0 +1,7 @@
+{
+  "publishes": {
+    "trusty-rivulet-s3rn": {
+      "siteUrl": "https://trusty-rivulet-s3rn.here.now/"
+    }
+  }
+}
