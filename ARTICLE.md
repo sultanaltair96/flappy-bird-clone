@@ -114,6 +114,25 @@ Red Team's verdict: *"Boring. Which is exactly what I want to see."*
 
 ---
 
+### 🔧 One More Round — Mobile Fix
+
+After publishing, someone tried the game on their phone... and... nothing happened. 😱
+
+Taps on the menu screen? Ignored. Taps on the game over screen? Crickets.
+
+The bug? Touch listeners were attached to the `<canvas>` element, but the DOM overlays (menu, game over, leaderboard) were layered *on top* of the canvas. On desktop this wasn't a problem — you click buttons. But on mobile, tapping the overlay to start the game never reached the canvas.
+
+The fix was elegant:
+
+- **Moved touch listeners from `canvas` to `document`** — taps anywhere on the page are now caught
+- **Added a button guard** — `e.target.closest('button, input, .btn')` — so buttons and inputs still work without triggering game actions
+- **Added `100dvh` support** — mobile browsers hide the address bar, making `100vh` too tall. The dynamic viewport height (`dvh`) fixes this
+- **Added a `--vh` CSS custom property** updated on resize for bulletproof mobile layout
+
+One commit, two redeploys, and the game worked perfectly on every phone, tablet, and browser.
+
+---
+
 ## The Result 🚀
 
 ### 🌐 Play It Right Now
